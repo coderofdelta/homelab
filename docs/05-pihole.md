@@ -27,26 +27,35 @@ Set the admin password **interactively**, so it isn't stored in the compose file
 docker exec -it pihole pihole setpassword
 ```
 
-Dashboard: `http://192.168.0.201/admin`
+Dashboard: `https://pihole.home.example.uk/admin` (via Nginx Proxy Manager). Direct: `http://192.168.0.201:8080/admin`. The web UI moved to port 8080 so NPM can use 80/443.
 
 ## Configuration
 
 | Setting | Value | Why |
 |---|---|---|
 | Upstream DNS | **Quad9 (filtered, DNSSEC)**, IPv4 only | Privacy (Swiss non-profit), malware blocking, DNSSEC validation, no ECS |
-| Blocklists | Default + **HaGeZi Pro** | Broad ad, tracker and malware coverage with few false positives |
+| Blocklists | Default (StevenBlack, 80,609) + **HaGeZi Pro** (adblock format, 224,064) = **304,673 domains** | Broad ad, tracker and malware coverage with few false positives |
 | Custom DNS servers | None | Prevents queries bypassing Quad9 |
 
 Adding a blocklist: **Lists → Address** (paste URL) → **Add blocklist**, then **Tools → Update Gravity → Update**.
 
 ```
-https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/domains/pro.txt
+https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt
 ```
 
 ## Rollout plan
 
-1. ✅ **One test client** (laptop DNS set to `192.168.0.201`) for a few days.
-2. ⬜ Whole network through the router's DHCP DNS setting, **with a fallback** so the internet still works if the server is down.
+The Virgin Media Hub **cannot change the DNS server it hands out**, so Pi-hole is set per device:
+
+| Device | IP | DNS | Status |
+|---|---|---|---|
+| Mac | DHCP | 192.168.0.201 | ✅ |
+| Hisense TV (VIDAA) | static 192.168.0.77 | 192.168.0.201 (both DNS fields) | ✅ |
+| Phones | DHCP | 192.168.0.201 | ⬜ |
+
+- Don't add a public DNS (e.g. 1.1.1.1 or Virgin's 194.168.x.x) as a backup; devices would silently bypass Pi-hole.
+- Whole-network option for later: disable DHCP on the hub and let Pi-hole run DHCP (reported to be quirky on Virgin hubs).
+- DNS can't block ads **inside** YouTube or streaming apps (same servers as the video), but it does block their telemetry, e.g. `global.telemetry.insights.video.a2z.com` and `cws.conviva.com`.
 
 ## Reading the query log
 
