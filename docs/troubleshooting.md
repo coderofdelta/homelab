@@ -79,3 +79,42 @@ Problems hit during the build: symptom, cause and fix.
 - **Cause:** the Pi-hole UI is served over plain HTTP on the LAN; the Proxmox UI uses a self-signed certificate.
 - **Risk:** low (LAN only, nothing exposed to the internet), but the admin password crosses the LAN unencrypted.
 - **Planned fix:** a reverse proxy (Nginx Proxy Manager / Caddy) with Let's Encrypt certificates on a real domain.
+
+---
+
+### 9. HaGeZi blocklist failed: `403 Forbidden`, then `404 Not found`
+
+- **Symptom:** Update Gravity showed `Status: Forbidden` for the jsDelivr URL, then `Not found` for a `/domains/pro.txt` GitHub URL.
+- **Cause:** wrong path. The Pro list is published under `/adblock/`, not `/domains/`.
+- **Fix:** `https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt` → `Retrieval successful`, 224,064 domains.
+- **Lesson:** check list URLs against the maintainer's own docs, and always read the gravity output for each source.
+
+---
+
+### 10. Cloudflare token: "Specific zone" greyed out
+
+- **Cause:** the domain hadn't been added to Cloudflare as a zone yet (it was registered at another registrar).
+- **Fix:** added `example.uk` to Cloudflare (Free plan), switched the registrar's nameservers to Cloudflare's, and recreated the token scoped to the zone.
+
+---
+
+### 11. TV not appearing in the Pi-hole query log
+
+- **Cause:** the TV kept using Virgin's DNS (`194.168.4.100` / `194.168.8.100`) until both DNS fields were changed and it was fully power-cycled (standby keeps old settings).
+- **Fix:** DNS 1 and 2 = `192.168.0.201`, Save, unplug for 10 seconds.
+- **Note:** VIDAA's IP settings screen misaligns labels and values; read the values top to bottom.
+
+---
+
+### 12. `502 Bad Gateway` on `proxmox.home.example.uk`
+
+- **Cause:** a proxy host setting. Proxmox only speaks **HTTPS** on 8006, so a proxy using `http` gets refused.
+- **Fix:** Scheme `https`, `192.168.0.250:8006`, Websockets **on**.
+- **Test from the proxy's side:** `curl -k -s -o /dev/null -w "%{http_code}\n" https://192.168.0.250:8006` → `200`.
+
+---
+
+### 13. Proxmox loaded via the new name but showed an empty tree
+
+- **Cause:** not logged in. The session cookie belonged to the old IP origin, and the browser treats a new hostname as a different site.
+- **Fix:** hard refresh (Cmd+Shift+R) and log in again; if the login box doesn't appear, disable Brave Shields for that site.

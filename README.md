@@ -24,7 +24,15 @@ A self-hosted home server built on a Lenovo ThinkCentre M710q Tiny, running Prox
 |---|---|---|
 | Virgin Media Hub | 192.168.0.1 | Router / gateway |
 | Proxmox host (`pve`) | 192.168.0.250 | Hypervisor (web UI on :8006) |
-| CT 100 `docker` | 192.168.0.201 | Ubuntu 24.04 LXC running Docker |
+| CT 100 `docker` | 192.168.0.201 | Ubuntu 24.04 LXC running Docker (Pi-hole, Nginx Proxy Manager) |
+
+| Service | URL |
+|---|---|
+| Proxmox | https://proxmox.home.example.uk |
+| Pi-hole | https://pihole.home.example.uk/admin |
+| Nginx Proxy Manager | https://npm.home.example.uk |
+
+> These names resolve **only inside my home network** (Pi-hole local DNS). Nothing is exposed to the internet.
 
 ```
 Internet
@@ -35,6 +43,7 @@ Virgin Media Hub (192.168.0.1)
    │
    └── Proxmox VE host "pve" (192.168.0.250)
           └── LXC 100 "docker" (192.168.0.201)
+                 ├── Nginx Proxy Manager (Docker) ── HTTPS for *.home.example.uk
                  └── Pi-hole (Docker) ── upstream: Quad9 (filtered, DNSSEC)
 ```
 
@@ -45,7 +54,8 @@ Virgin Media Hub (192.168.0.1)
 | Hypervisor | Proxmox VE 9.3 (Debian 13 "trixie") |
 | Container host | Ubuntu 24.04 LTS LXC (unprivileged, nesting enabled) |
 | Container runtime | Docker + Docker Compose |
-| DNS / ad blocking | Pi-hole v6 + HaGeZi Pro blocklist, Quad9 upstream |
+| DNS / ad blocking | Pi-hole v6 + HaGeZi Pro blocklist (~305k domains), Quad9 upstream |
+| Reverse proxy / TLS | Nginx Proxy Manager + Let's Encrypt wildcard (Cloudflare DNS-01) |
 
 ## ✅ Progress
 
@@ -54,7 +64,8 @@ Virgin Media Hub (192.168.0.1)
 - [x] Repositories: enterprise disabled, no-subscription enabled, Debian repos enabled
 - [x] Host fully updated
 - [x] Ubuntu 24.04 LXC with Docker
-- [x] Pi-hole deployed with Docker Compose (tested on one client)
+- [x] Pi-hole deployed with Docker Compose
+- [x] Pi-hole rolled out per device (Mac, Hisense TV); HaGeZi Pro blocklist loaded
 - [x] Upstream DNS switched from Google to Quad9 (filtered, DNSSEC)
 - [x] Snapshots taken at each milestone
 - [ ] DHCP reservations on the router for .250 and .201
@@ -63,7 +74,10 @@ Virgin Media Hub (192.168.0.1)
 - [ ] Vaultwarden (password manager)
 - [ ] Immich (photo backup)
 - [ ] Scheduled Proxmox backups + off-site copy to AWS S3
-- [ ] Reverse proxy with real TLS certificates (Nginx Proxy Manager / Caddy + Let's Encrypt)
+- [x] Domain `example.uk` on Cloudflare, SPF/DMARC anti-spoofing records
+- [x] Nginx Proxy Manager with a Let's Encrypt wildcard certificate (DNS-01, scoped API token)
+- [x] HTTPS for Proxmox, Pi-hole and NPM via local DNS names
+- [ ] NPM access list restricting admin UIs to the LAN
 - [ ] UPS integration with NUT for clean automatic shutdown
 - [ ] Monitoring (Prometheus + Grafana)
 - [ ] Security lab: Wazuh SIEM
@@ -75,19 +89,21 @@ Virgin Media Hub (192.168.0.1)
 3. [Post-install: repositories & updates](docs/03-post-install.md)
 4. [Docker LXC container](docs/04-docker-lxc.md)
 5. [Pi-hole](docs/05-pihole.md)
-6. [Troubleshooting log](docs/troubleshooting.md)
+6. [Reverse proxy & HTTPS](docs/06-reverse-proxy-https.md)
+7. [Troubleshooting log](docs/troubleshooting.md)
 
 ## 🧠 Skills practised
 
 - **Virtualisation:** Proxmox VE, LXC containers, snapshots, resource allocation
 - **Linux administration:** Debian/Ubuntu, `apt`, systemd, networking, DNS resolution
 - **Containers:** Docker, Docker Compose, persistent volumes
+- **PKI & web:** TLS, Let's Encrypt, ACME DNS-01 challenge, wildcard certificates, reverse proxying, websockets
 - **Networking:** static IP planning, subnets (CIDR), gateways, DNS
-- **Security:** patch management, least privilege (unprivileged containers), secrets kept out of config files, DNS filtering, DNSSEC, preventing DNS bypass (DoH discovery, iCloud Private Relay)
+- **Security:** patch management, least privilege (unprivileged containers), secrets kept out of config files, DNS filtering, DNSSEC, preventing DNS bypass (DoH discovery, iCloud Private Relay), least-privilege API tokens, key rotation, SPF/DMARC, Certificate Transparency awareness, a documented risk register
 - **Troubleshooting:** systematic diagnosis of DNS and connectivity faults
 
 ## 🔐 Security notes
 
-- No passwords or secrets are stored in this repository.
+- No passwords, API tokens or certificates are stored in this repository (`.gitignore` excludes app data and certificate folders).
 - The Proxmox and Pi-hole web interfaces are reachable **only on the local network**; nothing is port-forwarded to the internet.
 - Remote access will be added through Tailscale (WireGuard-based VPN), not by opening router ports.
