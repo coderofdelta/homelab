@@ -1,0 +1,9 @@
+# Never commit secrets or app data
+.env
+*.env
+**/etc-pihole/
+**/data/
+**/letsencrypt/
+*.ini
+*.key
+*.pem

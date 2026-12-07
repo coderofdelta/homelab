@@ -1,0 +1,16 @@
+# Vaultwarden (Bitwarden-compatible) – runs inside LXC 100 "docker" at /opt/docker/vaultwarden
+# Reached at https://vault.home.example.uk via Nginx Proxy Manager (LAN-only access list)
+# Sign-ups were closed after creating the household accounts. Vault data lives in ./data (never committed).
+services:
+  vaultwarden:
+    container_name: vaultwarden
+    image: vaultwarden/server:latest
+    environment:
+      DOMAIN: "https://vault.home.example.uk"
+      SIGNUPS_ALLOWED: "false"
+      TZ: "Europe/London"
+    ports:
+      - "8222:80"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
