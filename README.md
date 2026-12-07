@@ -58,6 +58,7 @@ Virgin Media Hub (192.168.0.1)
 | Container runtime | Docker + Docker Compose |
 | DNS / ad blocking | Pi-hole v6 + HaGeZi Pro blocklist (~305k domains), Quad9 upstream |
 | Password manager | Vaultwarden (Bitwarden-compatible) |
+| Remote access | Tailscale (WireGuard) subnet router in CT 100 |
 | Backups | Proxmox vzdump, nightly 03:00, keep-last=3 |
 | Reverse proxy / TLS | Nginx Proxy Manager + Let's Encrypt wildcard (Cloudflare DNS-01) |
 
@@ -73,7 +74,7 @@ Virgin Media Hub (192.168.0.1)
 - [x] Upstream DNS switched from Google to Quad9 (filtered, DNSSEC)
 - [x] Snapshots taken at each milestone
 - [ ] Pi-hole for the whole network (with a fallback DNS)
-- [ ] Tailscale for secure remote access
+- [x] Tailscale subnet router: remote access + Pi-hole DNS from anywhere, no open ports
 - [x] Vaultwarden with HTTPS + Bitwarden extension (self-hosted)
 - [x] Vaultwarden sign-ups closed and 2FA enabled
 - [ ] Immich (photo backup)
@@ -99,7 +100,8 @@ Virgin Media Hub (192.168.0.1)
 6. [Reverse proxy & HTTPS](docs/06-reverse-proxy-https.md)
 7. [Backups & hardening](docs/07-backups-and-hardening.md)
 8. [Vaultwarden](docs/08-vaultwarden.md)
-9. [Troubleshooting log](docs/troubleshooting.md)
+9. [Tailscale remote access](docs/09-tailscale.md)
+10. [Troubleshooting log](docs/troubleshooting.md)
 
 ## 🧠 Skills practised
 

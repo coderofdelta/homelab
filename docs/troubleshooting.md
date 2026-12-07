@@ -142,3 +142,34 @@ Problems hit during the build: symptom, cause and fix.
 
 - **Symptom:** "192.168.0. is not a valid IP address"; first attempt used 199 CPEs.
 - **Fix:** start `.10`, **190** CPEs → pool `.10–.199`. CPEs count addresses from the start, so 199 would have ended at .208 and still overlapped .201.
+
+---
+
+### 18. `403 Forbidden` from NPM over Tailscale (home LAN fine)
+
+- **Diagnosis:** `grep " 403 " /opt/docker/npm/data/logs/proxy-host-*_access.log | tail -n 3` showed `[Client 172.19.0.1]`, not the phone's `100.x` address.
+- **Cause:** traffic from Tailscale is source-NATed on its way into Docker, so NPM sees the **Docker bridge gateway** of its network. An allow rule for `100.64.0.0/10` never matches.
+- **Fix:** NPM access list `LAN only` → allow `172.19.0.1/32`; removed the unused `100.64.0.0/10` rule.
+- **Watch:** if NPM's Docker network is recreated, the gateway may change. Check with `docker network inspect npm_default | grep -i gateway`.
+- **Note:** proxy logs can contain session tokens, so never share them publicly.
+
+---
+
+### 19. `ERR_NAME_NOT_RESOLVED` on the phone over Tailscale (Brave)
+
+- **Diagnosis:** the IP address (`http://192.168.0.201:8080`) loaded over 5G but the name failed, so the route was fine and only DNS was wrong. Safari resolved it.
+- **Cause:** Brave's built-in **Secure DNS** bypasses the system/Tailscale DNS (and therefore Pi-hole).
+- **Fix:** turn off Secure DNS in Brave, or use Safari.
+
+---
+
+### 20. Container console went black
+
+- **Fix:** open the Proxmox host shell → `pct status 100` → `pct enter 100`. This goes in through the hypervisor, so it doesn't depend on the container console.
+
+---
+
+### 21. Bitwarden app: "Username or password is incorrect"
+
+- **Meaning:** the request reached Vaultwarden, so the network path was working.
+- **Cause:** a typo (iPhone auto-capitalisation / trailing space). Test the same login on desktop first, and avoid repeated retries (lockout protection).
