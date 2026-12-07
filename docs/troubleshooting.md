@@ -142,3 +142,10 @@ Problems hit during the build: symptom, cause and fix.
 
 - **Symptom:** "192.168.0. is not a valid IP address"; first attempt used 199 CPEs.
 - **Fix:** start `.10`, **190** CPEs → pool `.10–.199`. CPEs count addresses from the start, so 199 would have ended at .208 and still overlapped .201.
+
+---
+
+### 17. Restored container login failed: `Login incorrect`
+
+- **Cause:** typed `Admin`. Linux usernames are case-sensitive, and the account is `root`.
+- **Note:** a restored container is an exact clone, so it uses the **original container's** root password.

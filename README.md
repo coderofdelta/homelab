@@ -78,7 +78,7 @@ Virgin Media Hub (192.168.0.1)
 - [x] Vaultwarden sign-ups closed and 2FA enabled
 - [ ] Immich (photo backup)
 - [x] Nightly Proxmox backups (keep 3)
-- [ ] Test-restore backup (DR test)
+- [x] Test-restore backup (DR drill: restore to isolated CT, verify, found and fixed an RPO gap)
 - [ ] Off-site backup copy to AWS S3
 - [x] Domain `example.uk` on Cloudflare, SPF/DMARC anti-spoofing records
 - [x] Nginx Proxy Manager with a Let's Encrypt wildcard certificate (DNS-01, scoped API token)

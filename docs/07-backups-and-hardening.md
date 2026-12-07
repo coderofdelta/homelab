@@ -17,7 +17,29 @@ First manual run: **finished in 53 s, status OK** (`vzdump:100`).
 
 **Limits (known and accepted for now):**
 - Backups sit on the **same SSD** as the container. They protect against mistakes, not a dead disk.
-- **Untested until restored.** Next: test-restore to a spare CT ID (DR test), then an off-site copy to AWS S3 (3-2-1 rule).
+- Next: an off-site copy to AWS S3 (3-2-1 rule).
+
+## DR test: restore drill (7 Dec 2026)
+
+**Goal:** prove the nightly backup can rebuild every app without touching production.
+
+| Step | Detail |
+|---|---|
+| Restore from | **local → Backups** (not CT 100 → Backup, which would overwrite the live container) |
+| Target | **CT 999**, `local-lvm`, **Unique** ticked (new MAC), hostname `docker-restore-test`, not auto-started |
+| Isolation | IP changed to `192.168.0.209/24` **before** first boot to avoid clashing with live `.201` |
+| Verify | `hostname -I` → .209; `docker ps` → **npm Up, pihole Up (healthy)**; `ls /opt/docker` |
+| Clean up | CT 999 shut down and destroyed (purge + unreferenced disks) |
+
+**Result:** ✅ NPM (config + certificates) and Pi-hole (lists + settings) restored and running. Backup size 1.56 GB; restore completed in minutes.
+
+**Finding (RPO gap):** Vaultwarden was **missing** from the restore. It had been installed *after* the 12:13 backup, so the vault was in no backup at all.
+**Fix:** immediate manual backup of CT 100. **Lesson:** after any significant change (new app, imported data), run **Backup now** instead of waiting for 03:00.
+
+| Term | Meaning here |
+|---|---|
+| **RPO** (Recovery Point Objective) | Max data loss accepted, currently **up to 24 h** (nightly backups) |
+| **RTO** (Recovery Time Objective) | Time to restore service, **minutes** for CT 100 from local backup |
 
 ## NPM access list: LAN only
 
