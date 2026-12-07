@@ -79,3 +79,66 @@ Problems hit during the build: symptom, cause and fix.
 - **Cause:** the Pi-hole UI is served over plain HTTP on the LAN; the Proxmox UI uses a self-signed certificate.
 - **Risk:** low (LAN only, nothing exposed to the internet), but the admin password crosses the LAN unencrypted.
 - **Planned fix:** a reverse proxy (Nginx Proxy Manager / Caddy) with Let's Encrypt certificates on a real domain.
+
+---
+
+### 9. HaGeZi blocklist failed: `403 Forbidden`, then `404 Not found`
+
+- **Symptom:** Update Gravity showed `Status: Forbidden` for the jsDelivr URL, then `Not found` for a `/domains/pro.txt` GitHub URL.
+- **Cause:** wrong path. The Pro list is published under `/adblock/`, not `/domains/`.
+- **Fix:** `https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt` → `Retrieval successful`, 224,064 domains.
+- **Lesson:** check list URLs against the maintainer's own docs, and always read the gravity output for each source.
+
+---
+
+### 10. Cloudflare token: "Specific zone" greyed out
+
+- **Cause:** the domain hadn't been added to Cloudflare as a zone yet (it was registered at another registrar).
+- **Fix:** added `example.uk` to Cloudflare (Free plan), switched the registrar's nameservers to Cloudflare's, and recreated the token scoped to the zone.
+
+---
+
+### 11. TV not appearing in the Pi-hole query log
+
+- **Cause:** the TV kept using Virgin's DNS (`194.168.4.100` / `194.168.8.100`) until both DNS fields were changed and it was fully power-cycled (standby keeps old settings).
+- **Fix:** DNS 1 and 2 = `192.168.0.201`, Save, unplug for 10 seconds.
+- **Note:** VIDAA's IP settings screen misaligns labels and values; read the values top to bottom.
+
+---
+
+### 12. `502 Bad Gateway` on `proxmox.home.example.uk`
+
+- **Cause:** a proxy host setting. Proxmox only speaks **HTTPS** on 8006, so a proxy using `http` gets refused.
+- **Fix:** Scheme `https`, `192.168.0.250:8006`, Websockets **on**.
+- **Test from the proxy's side:** `curl -k -s -o /dev/null -w "%{http_code}\n" https://192.168.0.250:8006` → `200`.
+
+---
+
+### 13. Proxmox loaded via the new name but showed an empty tree
+
+- **Cause:** not logged in. The session cookie belonged to the old IP origin, and the browser treats a new hostname as a different site.
+- **Fix:** hard refresh (Cmd+Shift+R) and log in again; if the login box doesn't appear, disable Brave Shields for that site.
+
+---
+
+### 14. Chrome "Dangerous site" warning on the Vaultwarden URL
+
+- **Symptom:** Chrome showed a full-page red **Dangerous site** (Safe Browsing) warning for `vault.home.example.uk`.
+- **Cause:** a **false positive**. A brand-new domain serving a Bitwarden-style login page matches Google's phishing heuristics, and Google can't reach the LAN-only server to verify it.
+- **Verified before trusting:** certificate issued by Let's Encrypt for `*.home.example.uk`; Pi-hole answers the name locally with `192.168.0.201`; the URL is self-created.
+- **Fix:** proceed once verified, report the false positive to Google Safe Browsing, and use the Bitwarden extension/apps (unaffected) day to day.
+- **Lesson:** treat warnings like alerts: gather evidence, then decide.
+
+---
+
+### 15. Browser extension sent me to bitwarden.com sign-up
+
+- **Cause:** the Bitwarden extension defaults to Bitwarden's own cloud.
+- **Fix:** on the extension login screen change the region to **Self-hosted** with server URL `https://vault.home.example.uk`. The accidental cloud sign-up was never verified and holds no data.
+
+---
+
+### 16. DHCP start-address field blank / CPE count misunderstood
+
+- **Symptom:** "192.168.0. is not a valid IP address"; first attempt used 199 CPEs.
+- **Fix:** start `.10`, **190** CPEs → pool `.10–.199`. CPEs count addresses from the start, so 199 would have ended at .208 and still overlapped .201.
