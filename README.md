@@ -75,7 +75,7 @@ Virgin Media Hub (192.168.0.1)
 - [ ] Pi-hole for the whole network (with a fallback DNS)
 - [ ] Tailscale for secure remote access
 - [x] Vaultwarden with HTTPS + Bitwarden extension (self-hosted)
-- [ ] Vaultwarden: confirm sign-ups closed and 2FA enabled
+- [x] Vaultwarden sign-ups closed and 2FA enabled
 - [ ] Immich (photo backup)
 - [x] Nightly Proxmox backups (keep 3)
 - [ ] Test-restore backup (DR test)
